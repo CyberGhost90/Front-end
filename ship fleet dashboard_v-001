@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fleet Management Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #60a5fa;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #60a5fa;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #60a5fa;
+            margin-bottom: 5px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            color: #10b981;
+        }
+
+        .stat-change.negative {
+            color: #ef4444;
+        }
+
+        .vessels-section {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #60a5fa;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        .vessel-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+        }
+
+        .vessel-table thead {
+            background: #334155;
+        }
+
+        .vessel-table th {
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .vessel-table td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .vessel-table tbody tr:hover {
+            background: #1e293b;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .status-on-time {
+            background: #10b98144;
+            color: #10b981;
+        }
+
+        .status-delayed {
+            background: #ef444444;
+            color: #ef4444;
+        }
+
+        .status-early {
+            background: #3b82f644;
+            color: #3b82f6;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar select, .filter-bar input {
+            padding: 10px 15px;
+            background: #334155;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 14px;
+        }
+
+        .filter-bar button {
+            padding: 10px 20px;
+            background: #60a5fa;
+            border: none;
+            border-radius: 8px;
+            color: #0f172a;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .filter-bar button:hover {
+            background: #3b82f6;
+        }
+
+        .metric-bar {
+            height: 8px;
+            background: #334155;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .metric-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #60a5fa 100%);
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .vessel-table {
+                font-size: 12px;
+            }
+
+            .vessel-table th, .vessel-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚓ Fleet Management Dashboard</h1>
+        <p>Real-time monitoring of vessel operations and performance metrics</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Average Turnaround Time</div>
+            <div class="stat-value" id="avg-turnaround">32.5h</div>
+            <div class="stat-change">↓ 8% from last month</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">On-Time Delivery Rate</div>
+            <div class="stat-value" id="delivery-rate">87.3%</div>
+            <div class="stat-change">↑ 3.2% from last month</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Fleet Fuel Consumption</div>
+            <div class="stat-value" id="fuel-consumption">12,450</div>
+            <div class="stat-change">metric tons/month</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total CO₂ Emissions</div>
+            <div class="stat-value" id="emissions">39,200</div>
+            <div class="stat-change negative">↑ 2.1% from last month</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Cargo Loss Rate</div>
+            <div class="stat-value" id="cargo-loss">0.34%</div>
+            <div class="stat-change">↓ 0.12% from last month</div>
+        </div>
+    </div>
+
+    <div class="vessels-section">
+        <h2 class="section-title">Active Vessels</h2>
+        <div class="filter-bar">
+            <select id="status-filter">
+                <option value="all">All Status</option>
+                <option value="on-time">On Time</option>
+                <option value="delayed">Delayed</option>
+                <option value="early">Early</option>
+            </select>
+            <input type="text" id="search-vessel" placeholder="Search vessel...">
+            <button onclick="applyFilters()">Apply Filters</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="vessel-table">
+                <thead>
+                    <tr>
+                        <th>Vessel ID</th>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Turnaround (hrs)</th>
+                        <th>Fuel (MT)</th>
+                        <th>CO₂ (tons)</th>
+                        <th>Cargo Loss (%)</th>
+                    </tr>
+                </thead>
+                <tbody id="vessel-tbody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3 class="section-title">Fuel Consumption by Vessel</h3>
+            <canvas id="fuelChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3 class="section-title">Emissions Trend (Last 6 Months)</h3>
+            <canvas id="emissionsChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3 class="section-title">Delivery Performance</h3>
+            <canvas id="deliveryChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3 class="section-title">Turnaround Time Distribution</h3>
+            <canvas id="turnaroundChart"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        // Mock vessel data
+        const vessels = [
+            { id: 'VSL-001', name: 'Atlantic Voyager', location: 'Rotterdam, NLD', status: 'on-time', turnaround: 28.5, fuel: 850, emissions: 2680, cargoLoss: 0.12 },
+            { id: 'VSL-002', name: 'Pacific Pioneer', location: 'Singapore, SGP', status: 'early', turnaround: 24.2, fuel: 920, emissions: 2900, cargoLoss: 0.08 },
+            { id: 'VSL-003', name: 'Nordic Trader', location: 'Hamburg, DEU', status: 'delayed', turnaround: 42.1, fuel: 780, emissions: 2460, cargoLoss: 0.45 },
+            { id: 'VSL-004', name: 'Mediterranean Star', location: 'Barcelona, ESP', status: 'on-time', turnaround: 31.8, fuel: 890, emissions: 2805, cargoLoss: 0.22 },
+            { id: 'VSL-005', name: 'Baltic Express', location: 'Gdansk, POL', status: 'on-time', turnaround: 29.3, fuel: 810, emissions: 2555, cargoLoss: 0.15 },
+            { id: 'VSL-006', name: 'Arabian Horizon', location: 'Dubai, ARE', status: 'delayed', turnaround: 38.7, fuel: 950, emissions: 2995, cargoLoss: 0.38 },
+            { id: 'VSL-007', name: 'South China Carrier', location: 'Shanghai, CHN', status: 'early', turnaround: 26.5, fuel: 870, emissions: 2745, cargoLoss: 0.19 },
+            { id: 'VSL-008', name: 'Indian Ocean Trader', location: 'Mumbai, IND', status: 'on-time', turnaround: 33.2, fuel: 900, emissions: 2840, cargoLoss: 0.28 },
+            { id: 'VSL-009', name: 'Caribbean Navigator', location: 'Miami, USA', status: 'on-time', turnaround: 30.1, fuel: 840, emissions: 2650, cargoLoss: 0.31 },
+            { id: 'VSL-010', name: 'Australian Mariner', location: 'Sydney, AUS', status: 'delayed', turnaround: 45.6, fuel: 980, emissions: 3090, cargoLoss: 0.52 }
+        ];
+
+        let filteredVessels = [...vessels];
+
+        function renderVesselTable() {
+            const tbody = document.getElementById('vessel-tbody');
+            tbody.innerHTML = '';
+            
+            filteredVessels.forEach(v => {
+                const row = `
+                    <tr>
+                        <td><strong>${v.id}</strong></td>
+                        <td>${v.name}</td>
+                        <td>${v.location}</td>
+                        <td><span class="status-badge status-${v.status}">${v.status.replace('-', ' ')}</span></td>
+                        <td>${v.turnaround.toFixed(1)}</td>
+                        <td>${v.fuel}</td>
+                        <td>${v.emissions}</td>
+                        <td>${v.cargoLoss.toFixed(2)}%</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function applyFilters() {
+            const statusFilter = document.getElementById('status-filter').value;
+            const searchText = document.getElementById('search-vessel').value.toLowerCase();
+            
+            filteredVessels = vessels.filter(v => {
+                const matchesStatus = statusFilter === 'all' || v.status === statusFilter;
+                const matchesSearch = v.name.toLowerCase().includes(searchText) || 
+                                     v.id.toLowerCase().includes(searchText) ||
+                                     v.location.toLowerCase().includes(searchText);
+                return matchesStatus && matchesSearch;
+            });
+            
+            renderVesselTable();
+        }
+
+        // Chart configurations
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    labels: { color: '#e2e8f0' }
+                }
+            },
+            scales: {
+                y: {
+                    grid: { color: '#334155' },
+                    ticks: { color: '#94a3b8' }
+                },
+                x: {
+                    grid: { color: '#334155' },
+                    ticks: { color: '#94a3b8' }
+                }
+            }
+        };
+
+        // Fuel consumption chart
+        new Chart(document.getElementById('fuelChart'), {
+            type: 'bar',
+            data: {
+                labels: vessels.map(v => v.name.split(' ')[0]),
+                datasets: [{
+                    label: 'Fuel Consumption (MT)',
+                    data: vessels.map(v => v.fuel),
+                    backgroundColor: '#60a5fa',
+                    borderColor: '#3b82f6',
+                    borderWidth: 1
+                }]
+            },
+            options: chartOptions
+        });
+
+        // Emissions trend chart
+        new Chart(document.getElementById('emissionsChart'), {
+            type: 'line',
+            data: {
+                labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'CO₂ Emissions (tons)',
+                    data: [35200, 36800, 38100, 37500, 38400, 39200],
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: chartOptions
+        });
+
+        // Delivery performance chart
+        new Chart(document.getElementById('deliveryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['On Time', 'Early', 'Delayed'],
+                datasets: [{
+                    data: [60, 30, 10],
+                    backgroundColor: ['#10b981', '#3b82f6', '#ef4444'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        labels: { color: '#e2e8f0' }
+                    }
+                }
+            }
+        });
+
+        // Turnaround time distribution
+        new Chart(document.getElementById('turnaroundChart'), {
+            type: 'bar',
+            data: {
+                labels: ['< 25h', '25-30h', '30-35h', '35-40h', '> 40h'],
+                datasets: [{
+                    label: 'Number of Vessels',
+                    data: [2, 3, 3, 1, 1],
+                    backgroundColor: '#10b981',
+                    borderColor: '#059669',
+                    borderWidth: 1
+                }]
+            },
+            options: chartOptions
+        });
+
+        // Initialize
+        renderVesselTable();
+
+        // Auto-refresh simulation
+        setInterval(() => {
+            vessels.forEach(v => {
+                v.fuel += Math.random() * 10 - 5;
+                v.emissions += Math.random() * 30 - 15;
+            });
+            if (document.getElementById('status-filter').value === 'all' && 
+                document.getElementById('search-vessel').value === '') {
+                renderVesselTable();
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
