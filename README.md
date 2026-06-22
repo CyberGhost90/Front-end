@@ -22,7 +22,9 @@ run git push -u origin main
 run git pull origin main --rebase
 
 3. app development
-
+to create a password generator we need
+i. a randomizer
+ii. a string length
 
 Currently, two official plugins are available:
 
