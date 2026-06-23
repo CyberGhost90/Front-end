@@ -1,32 +1,34 @@
 # Front-end
+
 HTML, CSS, and JavaScript,React to build responsive, accessible, and aesthetically pleasing interfaces.
+
 # React + Vite
+
 a base implementation of an upgrade over the traditional html5+ css
 i will be going throuh this in a journey and recording it here.
 
 1. to install
-run npx vite-create
-choose y in the option to *react* a vite project
-choose *React* in the options of frame work
-choose *JavaScript* in the option of modules
+   run npx vite-create
+   choose y in the option to _react_ a vite project
+   choose _React_ in the options of frame work
+   choose _JavaScript_ in the option of modules
 
-this should create a base and default for your *React* project
+this should create a base and default for your _React_ project
 
 2. add git
-run git init
-run git add .
-run git commit -m "inititial commit"
-run git remote add origin <URL>
-run git branch -M main
-run git push -u origin main
-run git pull origin main --rebase
+   run git init
+   run git add .
+   run git commit -m "inititial commit"
+   run git remote add origin <URL>
+   run git branch -M main
+   run git push -u origin main
+   run git pull origin main --rebase
 
 3. app development
-to create a password generator we need
-i. a randomizer
-ii. a string length
-
-J1c%&ZOwHO>)
+   to create a password generator we need
+   i. a randomizer
+   ii. a string length of about 16 characters in length
+   iii. implement a copy to clipboard function
 
 Currently, two official plugins are available:
 
