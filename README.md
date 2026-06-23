@@ -26,6 +26,8 @@ to create a password generator we need
 i. a randomizer
 ii. a string length
 
+J1c%&ZOwHO>)
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
